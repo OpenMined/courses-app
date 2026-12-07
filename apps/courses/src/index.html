@@ -10,6 +10,25 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css" integrity="sha384-AfEj0r4/OFrOo5t7NnNe46zW/tFgW6x/bCJG8FqQCEo3+Aro6EYUG4+cU+KJWu/X" crossorigin="anonymous">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.js" integrity="sha384-g7c+Jr9ZivxKLnZTDUhnkOnsh30B4H0rpLUpJ4jAIKs4fnJI+sEnkvrMWph2EDg4" crossorigin="anonymous"></script>
 
+    <script>
+      // Team self-exclusion (tools.openmined.org/exclude/): ?plausible_ignore=1
+      // sets Plausible's per-browser opt-out, =0 clears it, and &return=1 then
+      // goes back to the tools page (on the live site only). Writes only when a
+      // teammate asks for it. Must stay before the Plausible script.
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search), v = q.get('plausible_ignore'), ok = 1;
+          if (v !== '1' && v !== '0') return;
+          try {
+            if (v === '1') localStorage.setItem('plausible_ignore', 'true');
+            else localStorage.removeItem('plausible_ignore');
+          } catch (e) { ok = 0; }
+          if (q.get('return') === '1' && location.hostname === 'courses.openmined.org') {
+            location.replace('https://tools.openmined.org/exclude/?done=' + location.hostname + '&v=' + v + '&ok=' + ok);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <script async defer data-domain="courses.openmined.org" src="https://plausible.io/js/plausible.outbound-links.js"></script>
     <script>
       window.plausible = window.plausible || function() {
