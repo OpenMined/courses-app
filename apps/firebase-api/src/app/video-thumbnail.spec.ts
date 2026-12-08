@@ -1,0 +1,101 @@
+// Run from the repo root: yarn jest --config apps/firebase-api/jest.unit.config.js
+import { handleVideoThumbnail, FetchedImage } from './video-thumbnail';
+
+const jpeg = (bytes = 'jpegdata'): FetchedImage => ({
+  status: 200,
+  contentType: 'image/jpeg',
+  body: Buffer.from(bytes),
+});
+const missing: FetchedImage = { status: 404, contentType: 'text/html', body: Buffer.alloc(0) };
+
+const mockRes = () => {
+  const res: any = { headers: {}, statusCode: 0, body: undefined, ended: false };
+  res.set = (k: string, v: string) => ((res.headers[k.toLowerCase()] = v), res);
+  res.status = (s: number) => ((res.statusCode = s), res);
+  res.send = (b: any) => ((res.body = b), (res.ended = true), res);
+  res.end = () => ((res.ended = true), res);
+  return res;
+};
+
+const call = async (path: string, fetcher: jest.Mock, method = 'GET') => {
+  const res = mockRes();
+  await handleVideoThumbnail({ method, path }, res, fetcher);
+  return res;
+};
+
+describe('videoThumbnail', () => {
+  it('serves the largest thumbnail with long CDN caching', async () => {
+    const fetcher = jest.fn().mockResolvedValue(jpeg('max'));
+    const res = await call('/video-thumbnail/-b0CQFr6xyA.jpg', fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledWith('https://i.ytimg.com/vi/-b0CQFr6xyA/maxresdefault.jpg');
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('image/jpeg');
+    expect(res.headers['cache-control']).toBe('public, max-age=86400, s-maxage=2592000');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.body.toString()).toBe('max');
+  });
+
+  it('falls back to hqdefault when there is no maxres image', async () => {
+    const fetcher = jest.fn().mockResolvedValueOnce(missing).mockResolvedValueOnce(jpeg('hq'));
+    const res = await call('/video-thumbnail/dQw4w9WgXcQ.jpg', fetcher);
+    expect(fetcher.mock.calls.map((c) => c[0])).toEqual([
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+    ]);
+    expect(res.statusCode).toBe(200);
+    expect(res.body.toString()).toBe('hq');
+  });
+
+  it('answers 404, cached for a day at the CDN, when the video has no thumbnail', async () => {
+    const fetcher = jest.fn().mockResolvedValue(missing);
+    const res = await call('/video-thumbnail/AAAAAAAAAAA.jpg', fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(res.statusCode).toBe(404);
+    expect(res.headers['cache-control']).toBe('public, max-age=3600, s-maxage=86400');
+  });
+
+  it.each([
+    ['an upstream failure', null],
+    ['an upstream 500', { status: 500, contentType: 'text/html', body: Buffer.alloc(0) }],
+    ['a non-JPEG answer', { status: 200, contentType: 'text/html', body: Buffer.from('<html>') }],
+    ['an empty body', { status: 200, contentType: 'image/jpeg', body: Buffer.alloc(0) }],
+  ])('answers 502, not cached, on %s', async (_, upstream) => {
+    const fetcher = jest.fn().mockResolvedValue(upstream);
+    const res = await call('/video-thumbnail/-b0CQFr6xyA.jpg', fetcher);
+    expect(res.statusCode).toBe(502);
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.body).toBeUndefined();
+  });
+
+  it.each([
+    ['/video-thumbnail/short.jpg'],
+    ['/video-thumbnail/-b0CQFr6xyAX.jpg'],
+    ['/video-thumbnail/-b0CQFr6xy%2F.jpg'],
+    ['/video-thumbnail/../../evil/xxxxxxxxxxx.jpg'],
+    ['/video-thumbnail/-b0CQFr6xyA.png'],
+    ['/video-thumbnail/-b0CQFr6xyA.jpg/extra'],
+    ['/video-thumbnail/'],
+    ['/other/-b0CQFr6xyA.jpg'],
+    ['/video-thumbnail/-b0CQFr6xy.A.jpg'],
+  ])('rejects %s without fetching anything', async (path) => {
+    const fetcher = jest.fn();
+    const res = await call(path, fetcher);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(404);
+  });
+
+  it.each([['POST'], ['PUT'], ['DELETE']])('rejects %s', async (method) => {
+    const fetcher = jest.fn();
+    const res = await call('/video-thumbnail/-b0CQFr6xyA.jpg', fetcher, method);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(405);
+    expect(res.headers['allow']).toBe('GET, HEAD');
+  });
+
+  it('answers HEAD like GET', async () => {
+    const fetcher = jest.fn().mockResolvedValue(jpeg());
+    const res = await call('/video-thumbnail/-b0CQFr6xyA.jpg', fetcher, 'HEAD');
+    expect(res.statusCode).toBe(200);
+  });
+});

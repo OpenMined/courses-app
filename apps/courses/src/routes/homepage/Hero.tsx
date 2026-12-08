@@ -12,7 +12,14 @@ import GridContainer from '../../components/GridContainer';
 import YouTubeVideo from '../../components/YouTubeVideo';
 import waveform from '../../assets/waveform/waveform-rainbow.png';
 
-export default ({ title, description, video, partners, partnersText }) => (
+export default ({
+  title,
+  description,
+  video,
+  videoThumbnail,
+  partners,
+  partnersText,
+}) => (
   <>
     <Box
       position="relative"
@@ -49,7 +56,12 @@ export default ({ title, description, video, partners, partnersText }) => (
           >
             {description}
           </Text>
-          <YouTubeVideo video={video} maxW="760px" />
+          <YouTubeVideo
+            video={video}
+            thumbnail={videoThumbnail}
+            title={title}
+            maxW="760px"
+          />
         </Flex>
       </GridContainer>
     </Box>

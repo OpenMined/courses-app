@@ -27,6 +27,13 @@
       "public": "dist/apps/courses",
       "rewrites": [
         {
+          "source": "/video-thumbnail/**",
+          "function": {
+            "functionId": "videoThumbnail",
+            "region": "europe-west1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }

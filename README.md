@@ -88,10 +88,12 @@ Deploy functions **by name**. The codebase exports some functions that are not d
 
 ```sh
 npx firebase-tools@15.37.0 deploy --project production \
-  --only functions:createAccount,functions:sendWelcomeEmail,functions:sendByeEmail,functions:startCourse,functions:receiveReview
+  --only functions:createAccount,functions:sendWelcomeEmail,functions:sendByeEmail,functions:startCourse,functions:receiveReview,functions:videoThumbnail
 ```
 
 Deploy only the function a change touches, e.g. `--only functions:receiveReview`.
+
+`videoThumbnail` serves YouTube thumbnails at `courses.openmined.org/video-thumbnail/<video id>.jpg` (a Hosting rewrite in `firebase.json`), so the video placeholders show a picture without the visitor's browser contacting YouTube. Firebase Hosting's CDN caches each thumbnail for 30 days. When a change adds or moves the rewrite, deploy the function before the web app.
 
 **Deploy from a fresh clone of `master`**, as for the web app: install, build the functions (`NODE_OPTIONS=--openssl-legacy-provider yarn build firebase-api --prod`), then deploy. The upload is the whole repo folder, so a working copy can carry files that were never committed.
 
