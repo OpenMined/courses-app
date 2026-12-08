@@ -1,7 +1,7 @@
 import admin from 'firebase-admin';
 import { logger } from 'firebase-functions';
 
-import { sendEmail } from './email';
+import { sendEmailIfTrusted } from './email';
 
 export const onCourseSubmissionUpdate = async (change, context) => {
   const oldData = change.before.data();
@@ -30,11 +30,11 @@ export const onCourseSubmissionUpdate = async (change, context) => {
             dbUserData.notification_preferences.includes('project_reviews'))
         ) {
           if (newData.status === 'passed') {
-            return sendEmail('receivePassedReview', user.email, {
+            return sendEmailIfTrusted('receivePassedReview', user, {
               data: newData,
             });
           } else if (newData.status === 'failed') {
-            return sendEmail('receiveFailedReview', user.email, {
+            return sendEmailIfTrusted('receiveFailedReview', user, {
               data: newData,
             });
           }

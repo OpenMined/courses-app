@@ -27,5 +27,5 @@ Never commit credentials, keys, `.secret.*` files, internal hostnames or custome
 ## Email
 
 - All email goes through `sendEmail` in `apps/firebase-api/src/app/email.ts` (Resend, from `no-reply@openmined.org`, Reply-To `info@openmined.org`).
-- Email triggered by account activity goes through `sendEmailIfTrusted`, so unverified addresses never receive it.
+- Every email to a student goes through `sendEmailIfTrusted`, so unverified addresses never receive it. Don't call `sendEmail` with a user's address directly.
 - Don't add another sending service; extend `email.ts`.

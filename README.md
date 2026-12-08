@@ -76,7 +76,7 @@ Email/password accounts are created by the `createAccount` callable function, no
 
 Course emails (welcome, course started, project reviewed, account deleted) are sent through [Resend](https://resend.com) from `no-reply@openmined.org`, with replies going to `info@openmined.org`. The API key is a Firebase secret, set once per project with `firebase functions:secrets:set RESEND_API_KEY`.
 
-Welcome, course-started and goodbye emails only go to addresses we know are real: verified ones, or ones that came from GitHub or Google sign-in. Unverified password sign-ups get Firebase's own verification email instead. This keeps bot sign-ups from bouncing mail and hurting openmined.org's sender reputation. Skipped emails are logged.
+Every course email (welcome, course started, project reviewed, goodbye) only goes to addresses we know are real: verified ones, or ones that came from GitHub or Google sign-in. Unverified password sign-ups get Firebase's own verification email instead. This keeps bot sign-ups from bouncing mail and hurting openmined.org's sender reputation. Skipped emails are logged.
 
 #### Deploying functions
 
