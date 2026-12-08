@@ -82,6 +82,33 @@ describe('fetchImage', () => {
     expect(request.destroyed).toBe(true);
   });
 
+  it('gives up when the whole fetch takes too long, even if data keeps trickling in', async () => {
+    let request: any;
+    let trickle: any;
+    scenario = (req, respond) => {
+      request = req;
+      const r = response(200, 'image/jpeg');
+      respond(r);
+      // A byte every 5 ms never trips the idle timeout
+      trickle = setInterval(() => r.emit('data', Buffer.from('x')), 5);
+    };
+    const image = await fetchImage('https://i.ytimg.com/vi/x/hqdefault.jpg', 30);
+    clearInterval(trickle);
+    expect(image).toBeNull();
+    expect(request.destroyed).toBe(true);
+  });
+
+  it('resolves once even if events keep arriving after it gave up', async () => {
+    scenario = (req, respond) => {
+      const r = response(200, 'image/jpeg');
+      respond(r);
+      req.emit('timeout');
+      r.emit('data', Buffer.from('late'));
+      r.emit('end');
+    };
+    expect(await fetchImage('https://i.ytimg.com/vi/x/hqdefault.jpg')).toBeNull();
+  });
+
   it('gives up on a network error', async () => {
     scenario = (req) => req.emit('error', new Error('ECONNRESET'));
     expect(await fetchImage('https://i.ytimg.com/vi/x/hqdefault.jpg')).toBeNull();

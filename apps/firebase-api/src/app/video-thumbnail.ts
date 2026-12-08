@@ -3,16 +3,24 @@ import https from 'https';
 // Serves YouTube video thumbnails from courses.openmined.org, so a visitor's
 // browser never contacts YouTube before they choose to play a video. Hosting
 // rewrites /video-thumbnail/<video id>.jpg to this function, and Hosting's CDN
-// caches the responses, so YouTube is asked about once per video per month.
+// caches the responses. For ordinary requests YouTube is asked about each
+// video up to once per 30 days per CDN edge, and again after each Hosting
+// deploy (a release clears the CDN).
 //
 // It only ever fetches https://i.ytimg.com/vi/<id>/<size>.jpg for an 11-character
-// YouTube video id, so it can't be used to fetch anything else.
+// YouTube video id, so it can't be used to fetch anything else. Requests with a
+// query string get a cached 404: the CDN's cache key includes the query, so
+// "?1", "?2"... would otherwise each run the function and refetch the image.
+// maxInstances (index.ts) bounds what's left: random ids, and calls to the
+// function's own cloudfunctions.net URL, which skip the CDN.
 
 const THUMBNAIL_PATH = /^\/video-thumbnail\/([A-Za-z0-9_-]{11})\.jpg$/;
 // Largest first: not every video has a maxresdefault image.
 const SIZES = ['maxresdefault', 'hqdefault'];
 const MAX_BYTES = 2 * 1024 * 1024;
+// Idle timeout on the socket, and a total limit on the whole fetch
 const TIMEOUT_MS = 5000;
+const TOTAL_TIMEOUT_MS = 8000;
 
 const CACHE_FOUND = 'public, max-age=86400, s-maxage=2592000';
 const CACHE_MISSING = 'public, max-age=3600, s-maxage=86400';
@@ -23,8 +31,22 @@ export type FetchedImage = {
   body: Buffer;
 } | null; // null: network error, timeout or too large
 
-export const fetchImage = (url: string): Promise<FetchedImage> =>
-  new Promise((resolve) => {
+export const fetchImage = (
+  url: string,
+  totalTimeoutMs = TOTAL_TIMEOUT_MS
+): Promise<FetchedImage> =>
+  new Promise<FetchedImage>((done) => {
+    let finished = false;
+    const resolve = (value: FetchedImage) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(totalTimer);
+      done(value);
+    };
+    const totalTimer = setTimeout(() => {
+      request.destroy();
+      resolve(null);
+    }, totalTimeoutMs);
     const request = https.get(url, { timeout: TIMEOUT_MS }, (response) => {
       const status = response.statusCode || 0;
       const contentType = String(response.headers['content-type'] || '');
@@ -57,7 +79,13 @@ export const fetchImage = (url: string): Promise<FetchedImage> =>
   });
 
 export const handleVideoThumbnail = async (
-  req: { method: string; path: string },
+  req: {
+    method: string;
+    path: string;
+    url?: string;
+    originalUrl?: string;
+    query?: any;
+  },
   res: any,
   fetcher: (url: string) => Promise<FetchedImage> = fetchImage
 ) => {
@@ -67,7 +95,10 @@ export const handleVideoThumbnail = async (
     return;
   }
 
-  const match = THUMBNAIL_PATH.exec(req.path);
+  const hasQuery =
+    (req.originalUrl || req.url || '').includes('?') ||
+    (!!req.query && Object.keys(req.query).length > 0);
+  const match = hasQuery ? null : THUMBNAIL_PATH.exec(req.path);
   if (!match) {
     res.set('Cache-Control', CACHE_MISSING);
     res.status(404).end();
