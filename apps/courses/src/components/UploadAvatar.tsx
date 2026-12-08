@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ownAvatar } from '../helpers/avatar';
 import { Avatar, AvatarBadge, Box, Flex, Text } from '@chakra-ui/react';
 import { faPencilAlt } from '@fortawesome/free-solid-svg-icons';
 import { useDropzone } from 'react-dropzone';
@@ -116,7 +117,7 @@ export default ({ currentAvatar, label, ...props }: any) => {
         )}
       </Flex>
       <Box {...getRootProps()} w="auto">
-        <Avatar src={preview || currentAvatar} cursor="pointer" size="2xl">
+        <Avatar src={preview || ownAvatar(currentAvatar)} cursor="pointer" size="2xl">
           <input {...getInputProps()} />
           <AvatarBadge
             bg="gray.800"

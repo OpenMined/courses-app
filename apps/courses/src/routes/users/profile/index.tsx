@@ -1,4 +1,5 @@
 import React from 'react';
+import { ownAvatar } from '../../../helpers/avatar';
 import {
   Avatar,
   AvatarBadge,
@@ -128,7 +129,7 @@ export default () => {
               width={['full', null, null, 280]}
             >
               {user && (
-                <Avatar src={user.photoURL} size="2xl" mb={4}>
+                <Avatar src={ownAvatar(user.photoURL)} size="2xl" mb={4}>
                   {isSameUser && (
                     <RRDLink to="/users/settings">
                       <AvatarBadge

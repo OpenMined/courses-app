@@ -386,7 +386,7 @@ export default ({
                 <ModalBody>
                   <Flex direction="column" align="center">
                     <Image
-                      src="/assets/emojis/cool_cowboy.png"
+                      src="/assets/emojis/blob_stop.png"
                       boxSize={12}
                       mb={6}
                     />

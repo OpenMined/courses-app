@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ownAvatar } from '../helpers/avatar';
 import {
   Box,
   Image,
@@ -109,7 +110,7 @@ const UserAvatar = () => {
   const user = useUser<firebase.User>();
 
   if (user) {
-    return <Avatar src={user.photoURL || null} cursor="pointer" />;
+    return <Avatar src={ownAvatar(user.photoURL)} cursor="pointer" />;
   }
 
   return null;
