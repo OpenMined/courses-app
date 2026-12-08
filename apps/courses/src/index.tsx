@@ -5,7 +5,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import { ChakraProvider } from '@chakra-ui/react';
 import { SEOProvider } from '@openmined/shared/util-page';
 import * as Sentry from '@sentry/react';
-import { Integrations } from '@sentry/tracing';
 
 import sentryIgnore from './sentry-ignore';
 import theme from './theme';
@@ -62,9 +61,8 @@ if (process.env.NODE_ENV === 'production') {
   Sentry.init({
     dsn:
       'https://3a0a3cc70179428f8ecda14adc0bb149@o492939.ingest.sentry.io/5561166',
-    autoSessionTracking: true,
-    integrations: [new Integrations.BrowserTracing()],
-    tracesSampleRate: 0.2,
+    // Error reports only: no session tracking and no performance tracing.
+    autoSessionTracking: false,
     environment: process.env.NODE_ENV,
     ...sentryIgnore,
   });

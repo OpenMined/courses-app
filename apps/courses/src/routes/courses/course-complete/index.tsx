@@ -101,7 +101,7 @@ export default ({ page }: CoursePagesProp) => {
           mx="auto"
         >
           <Image
-            src="https://emojis.slackmojis.com/emojis/images/1572027767/6892/blob_party.png?1572027767"
+            src="/assets/emojis/blob_party.png"
             mb={4}
             boxSize={16}
           />

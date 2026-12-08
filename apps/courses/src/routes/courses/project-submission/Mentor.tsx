@@ -314,7 +314,7 @@ export default ({
               onClick={() => setPassFail('failed')}
             >
               <Image
-                src="https://emojis.slackmojis.com/emojis/images/1572027748/6848/blob_eyes.png?1572027748"
+                src="/assets/emojis/blob_eyes.png"
                 alt="Yes"
                 boxSize={12}
                 mb={3}
@@ -330,7 +330,7 @@ export default ({
               onClick={() => setPassFail('passed')}
             >
               <Image
-                src="https://emojis.slackmojis.com/emojis/images/1572027739/6832/blob_cheer.png?1572027739"
+                src="/assets/emojis/blob_cheer.png"
                 alt="Yes"
                 boxSize={12}
                 mb={3}
@@ -370,7 +370,7 @@ export default ({
             <ModalBody>
               <Flex direction="column" align="center">
                 <Image
-                  src="https://emojis.slackmojis.com/emojis/images/1572027841/6924/blob_stop.png?1572027841"
+                  src="/assets/emojis/blob_stop.png"
                   boxSize={12}
                   mb={6}
                 />
