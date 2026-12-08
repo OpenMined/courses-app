@@ -65,6 +65,8 @@ printf 'RESEND_API_KEY=re_placeholder\nTURNSTILE_SECRET_KEY=1x000000000000000000
 npx firebase-tools@15.37.0 emulators:start --project demo-courses --only auth,functions,firestore
 ```
 
+The emulators on firebase-tools 15 need Java 21 or newer (JDK 21).
+
 The web app only talks to the emulators when `window.Cypress` is set; otherwise `yarn start courses` connects to the **real** Firebase project. Set that flag (Cypress does it for you) before testing anything that writes data.
 
 #### Sign-up
@@ -91,7 +93,11 @@ npx firebase-tools@15.37.0 deploy --project production \
 
 Deploy only the function a change touches, e.g. `--only functions:receiveReview`.
 
-`firebase.json` sets the functions source to `.`, the repo root, whose `package.json` points `main` at the built `dist/apps/firebase-api/main.js` (so build first, as above). Older configs used `/`, which firebase-tools 15 reads as the root of the disk and fails with "Could not detect runtime for functions at /".
+**Deploy from a fresh clone of `master`**, as for the web app: install, build the functions (`NODE_OPTIONS=--openssl-legacy-provider yarn build firebase-api --prod`), then deploy. The upload is the whole repo folder, so a working copy can carry files that were never committed.
+
+`firebase.json` sets the functions source to `.`, the repo root, whose `package.json` points `main` at the built `dist/apps/firebase-api/main.js`. Older configs used `/`, which firebase-tools 15 reads as the root of the disk and fails with "Could not detect runtime for functions at /". firebase-tools does not read `.gitignore` for functions, so `functions.ignore` in `firebase.json` keeps local secrets (`.secret.*`, `*.local`), `node_modules`, `.git`, `tmp`, `coverage` and the web app build out of the upload. If you add a local-only file, add it there too.
+
+**After a successful deploy, firebase-tools may ask "How many days do you want to keep container images before they're deleted?" Press Ctrl-C.** The functions are already live by then, and pressing Enter would set a 1-day cleanup policy on the shared project. That policy is the project owner's decision (see BACKLOG). Don't pass `--force`, which sets the same policy without asking. With `--non-interactive` the command exits with an error after the deploy because it can't ask. Check for a "Successful update" line for each function rather than the exit code.
 
 The commands here pin firebase-tools **15.37.0**. Versions 13.x can no longer sign in. Move to a newer version deliberately, once it has been out for a few days, and update every command in this README together.
 
