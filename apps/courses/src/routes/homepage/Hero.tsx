@@ -3,13 +3,13 @@ import {
   Flex,
   Heading,
   Text,
-  AspectRatio,
   Box,
   Image,
   SimpleGrid,
 } from '@chakra-ui/react';
 
 import GridContainer from '../../components/GridContainer';
+import YouTubeVideo from '../../components/YouTubeVideo';
 import waveform from '../../assets/waveform/waveform-rainbow.png';
 
 export default ({ title, description, video, partners, partnersText }) => (
@@ -49,14 +49,7 @@ export default ({ title, description, video, partners, partnersText }) => (
           >
             {description}
           </Text>
-          <AspectRatio width="100%" maxW="760px" ratio={16 / 9}>
-            <Box
-              as="iframe"
-              title="OpenMined Courses"
-              src={`https://www.youtube.com/embed/${video}?modestbranding=1&rel=0`}
-              allowFullScreen
-            />
-          </AspectRatio>
+          <YouTubeVideo video={video} maxW="760px" />
         </Flex>
       </GridContainer>
     </Box>

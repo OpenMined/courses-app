@@ -89,7 +89,7 @@ export default ({ content, course, onBeginProjectPart, ...props }) => {
             )}
             {status === 'failed-but-pending' && (
               <AttemptedView
-                image="https://emojis.slackmojis.com/emojis/images/1531847584/4234/blob-eyeroll.gif?1531847584"
+                image="/assets/emojis/blob-eyeroll.gif"
                 title="Sorry, let's try again!"
                 description="You did not pass this part of the project. You can check out the link below for your feedback and try again after making some corrections."
                 submissions={submissions}
@@ -139,7 +139,7 @@ export default ({ content, course, onBeginProjectPart, ...props }) => {
         )}
         {status === 'failed' && (
           <AttemptedView
-            image="https://emojis.slackmojis.com/emojis/images/1578406259/7444/sadblob.gif?1578406259"
+            image="/assets/emojis/sadblob.gif"
             title="You're out of attempts!"
             description={
               <>
@@ -166,7 +166,7 @@ export default ({ content, course, onBeginProjectPart, ...props }) => {
         )}
         {status === 'passed' && (
           <AttemptedView
-            image="https://emojis.slackmojis.com/emojis/images/1572027739/6832/blob_cheer.png?1572027739"
+            image="/assets/emojis/blob_cheer.png"
             title="Congratulations!"
             description="You passed this portion of the project. Check out the link below for your feedback."
             submissions={submissions}

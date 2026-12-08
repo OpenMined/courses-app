@@ -76,7 +76,7 @@ const CorrectAnswer = ({ setCurrentSelection, index, value, explanation }) => (
     onClick={() => setCurrentSelection(index)}
   >
     <Image
-      src="https://emojis.slackmojis.com/emojis/images/1531847402/4229/blob-clap.gif?1531847402"
+      src="/assets/emojis/blob-clap.gif"
       alt="Correct answer"
       boxSize={6}
       ml={-1}
@@ -316,7 +316,7 @@ export default ({
       <Flex justify="space-between" align="center">
         <Flex align="center">
           <Image
-            src="https://emojis.slackmojis.com/emojis/images/1572027739/6832/blob_cheer.png?1572027739"
+            src="/assets/emojis/blob_cheer.png"
             alt="Quiz Emoji"
             boxSize={10}
             mr={4}

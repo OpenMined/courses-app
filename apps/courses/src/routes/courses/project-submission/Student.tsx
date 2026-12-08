@@ -136,8 +136,8 @@ const genTabsContent = (
 const ReviewStatus = ({ status }) => {
   const passed = status === 'passed';
   const image = passed
-    ? 'https://emojis.slackmojis.com/emojis/images/1572027739/6832/blob_cheer.png?1572027739'
-    : 'https://emojis.slackmojis.com/emojis/images/1578406259/7444/sadblob.gif?1578406259';
+    ? '/assets/emojis/blob_cheer.png'
+    : '/assets/emojis/sadblob.gif';
   const message = passed
     ? 'Congratulations! You have passed this part of the project. Read below for more in-depth feedback from our mentors.'
     : 'Sorry you did not pass this part of the project. Read below for more in-depth feedback from our mentors.';
@@ -386,7 +386,7 @@ export default ({
                 <ModalBody>
                   <Flex direction="column" align="center">
                     <Image
-                      src="https://emojis.slackmojis.com/emojis/images/1605478401/10874/cool_cowboy.png?1605478401"
+                      src="/assets/emojis/cool_cowboy.png"
                       boxSize={12}
                       mb={6}
                     />

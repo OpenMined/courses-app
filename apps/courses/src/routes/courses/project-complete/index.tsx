@@ -122,7 +122,7 @@ export default ({ progress, page, user, course }: CoursePagesProp) => {
         {!isFeedbackActive && (
           <Flex direction="column" align="center" maxW={600} mx="auto">
             <Image
-              src="https://emojis.slackmojis.com/emojis/images/1572027878/6937/blob_thumbs_up.png?1572027878"
+              src="/assets/emojis/blob_thumbs_up.png"
               mb={4}
               boxSize={12}
             />

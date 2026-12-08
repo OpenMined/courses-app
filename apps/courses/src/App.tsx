@@ -1,4 +1,4 @@
-import React, { useState, useLayoutEffect } from 'react';
+import React, { Suspense, useState, useLayoutEffect } from 'react';
 import { Router } from 'react-router-dom';
 import { createBrowserHistory } from 'history';
 import {
@@ -11,8 +11,6 @@ import {
 import Routes from './routes';
 
 import Loading from './components/Loading';
-
-import { SuspenseWithPerf } from 'reactfire';
 
 const history = createBrowserHistory();
 
@@ -94,9 +92,12 @@ const App = () => {
 
   return (
     <Router action={action} location={location} navigator={history}>
-      <SuspenseWithPerf fallback={<Loading />} traceId={location.pathname}>
+      {/* Plain Suspense: reactfire's SuspenseWithPerf loaded Firebase
+          Performance Monitoring (plus Installations and Remote Config) on
+          every page, which we don't use. */}
+      <Suspense fallback={<Loading />}>
         <Routes />
-      </SuspenseWithPerf>
+      </Suspense>
     </Router>
   );
 };

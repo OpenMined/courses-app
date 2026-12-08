@@ -178,7 +178,7 @@ export default ({
           <Flex direction="column" align="center" maxW={600} mx="auto">
             {simulcastEnd ? (
               <Image
-                src="https://emojis.slackmojis.com/emojis/images/1572027878/6937/blob_thumbs_up.png?1572027878"
+                src="/assets/emojis/blob_thumbs_up.png"
                 alt="Yes"
                 boxSize={12}
                 mb={3}
