@@ -62,7 +62,7 @@ To run the functions locally, start the emulators against a `demo-` project ID, 
 
 ```sh
 printf 'RESEND_API_KEY=re_placeholder\nTURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA\n' > .secret.local
-npx firebase-tools@13 emulators:start --project demo-courses --only auth,functions,firestore
+npx firebase-tools@15 emulators:start --project demo-courses --only auth,functions,firestore
 ```
 
 The web app only talks to the emulators when `window.Cypress` is set; otherwise `yarn start courses` connects to the **real** Firebase project. Set that flag (Cypress does it for you) before testing anything that writes data.
@@ -85,11 +85,43 @@ Every course email (welcome, course started, project reviewed, goodbye) only goe
 Deploy functions **by name**. The codebase exports some functions that are not deployed in production, and a bare `firebase deploy --only functions` would create them. The functions currently deployed from this repo with the Node 22 runtime are:
 
 ```sh
-npx firebase-tools@13 deploy --project production \
+npx firebase-tools@15 deploy --project production \
   --only functions:createAccount,functions:sendWelcomeEmail,functions:sendByeEmail,functions:startCourse,functions:receiveReview
 ```
 
+Deploy only the function a change touches, e.g. `--only functions:receiveReview`.
+
 See [BACKLOG.md](BACKLOG.md) for the rest of the functions and other known issues.
+
+#### Deploying the web app
+
+The site is served by Firebase Hosting (project `openmined-org`, site `openmined-education`). There is no automatic deploy: someone with access deploys by hand, from `master`, after the pull request is merged and the owner has said go.
+
+1. Start from a fresh clone of `master` (not a working copy with local changes), on Node 22 (`nvm use`).
+
+2. Install and build:
+
+   ```sh
+   yarn install --frozen-lockfile --ignore-scripts
+   NODE_OPTIONS=--openssl-legacy-provider yarn build courses --prod
+   ```
+
+   The build writes `dist/apps/courses`. Check it includes the analytics opt-out switch: `grep -c plausible_ignore dist/apps/courses/index.html` should print `1` or more.
+
+3. Sign in and deploy **Hosting only, for this site only**:
+
+   ```sh
+   npx firebase-tools@15 login
+   npx firebase-tools@15 deploy --project production --only hosting:openmined-education
+   ```
+
+   Never run a bare `firebase deploy`: it would also deploy functions, Firestore and Storage rules. Older firebase-tools versions (13.x) can no longer sign in.
+
+4. Check the release: open [courses.openmined.org](https://courses.openmined.org) in a private window, click through the home page, a course and a lesson, and confirm the release in the Firebase console under Hosting → `openmined-education` → Release history.
+
+5. To roll back, use **Rollback** on the previous release in that Release history. It takes effect at once and needs no build.
+
+`index.html` is served with `no-cache` and the hashed JS and CSS files are cached for a year, so visitors get a new release on their next page load.
 
 #### Sanity CMS
 
