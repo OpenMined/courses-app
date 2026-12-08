@@ -4,8 +4,22 @@
     "indexes": "apps/firebase-api/firestore.indexes.json"
   },
   "functions": {
-    "source": "/",
-    "runtime": "nodejs22"
+    "source": ".",
+    "runtime": "nodejs22",
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".secret.*",
+      ".env.local",
+      ".env.*.local",
+      "*.local",
+      "tmp",
+      "coverage",
+      "*-coverage.html",
+      "**/dist/apps/courses",
+      "firebase-debug.log",
+      "firebase-debug.*.log"
+    ]
   },
   "hosting": [
     {
