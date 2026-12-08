@@ -7,7 +7,8 @@ Known work on the Courses platform, oldest-risk first. This file is a cache: che
 - **Five deployed functions are still on Node 12**: `assignReview`, `resignReview`, `checkForUnreviewedSubmissions`, `completeCourse` and `sanity`. Node 12 is decommissioned, so they keep running but can't be redeployed until they move to Node 22. `sanity` needs its Sanity settings (`NX_SANITY_*`) moved to Firebase secrets/params first; the others need a test pass in the emulators.
 - **Exported but never deployed**: `addUniqueNumberToUser`, `addUniqueNumberToAllUsers`, `calculateCompletedResignedReviews`, `initStatsCollection`, `calStatsOnWriteSubmissions`, `calStatsOnWriteReviews`, `calStatsOnWriteCourses`, `statsActiveUserIncrease`, `statsActiveUserDecrease`. Decide for each whether to deploy (after testing; the stats ones crash on an empty `stats` collection) or delete.
 - **`nx deploy firebase-api` deploys everything** (`--only functions,firestore:rules,storage`), including the functions above and the rules files. Make it deploy by name, as in the README, before anyone uses it.
-- **Two unused Firebase Extensions** (`auth-mailchimp-sync` on Node 10 with an invalid API key, `delete-user-data`). Confirm and uninstall; Firebase Extensions shut down in March 2027.
+- **Account deletion depends on a Firebase Extension that is going away.** The `delete-user-data` extension (function `ext-delete-user-data-clearData`) is live and required: when an account is deleted it removes `users/{uid}` in Firestore (with its subcollections) and `users/{uid}/` in Storage. Firebase Extensions shut down in March 2027, so replace it with our own Auth `onDelete` function, tested in the emulators, and uninstall the extension once that is deployed. Do this before the end of March 2027. The new function should also remove what the extension misses, such as the mentor-side copies of a student's reviews (`users/{mentorUid}/reviews/{id}`, written in `review.ts`).
+- The `auth-mailchimp-sync` extension was uninstalled on 2026-12-08. It had been failing (invalid API key) and Mailchimp is no longer used.
 
 ## Sign-up
 
@@ -16,4 +17,5 @@ Known work on the Courses platform, oldest-risk first. This file is a cache: che
 
 ## Deploys
 
-- **No working CI.** The workflows in `.github/workflows` target Node 12 and a dev project that no longer exists. Replace them with a build check on pull requests and a manually triggered deploy.
+- **No working CI.** The workflows in `.github/workflows` target Node 12 and a dev project that no longer exists, and are disabled. Replace them with a build check on pull requests and a manually triggered deploy. Until then, deploy by hand as the README describes.
+- **Branch protection requires two checks that never run** (`Deploy Courses Development` and `WIP`, from the disabled workflows), so every merge needs an admin bypass. Swap them for the new build check when it exists.
