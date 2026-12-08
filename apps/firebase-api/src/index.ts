@@ -27,6 +27,7 @@ import { sendEmailIfTrusted, EMAIL_SECRETS } from './app/email';
 import sanity from './app/sanity';
 import { createAccount, SIGNUP_SECRETS } from './app/signup';
 import { onCourseSubmissionUpdate } from './app/submissions';
+import { handleVideoThumbnail } from './app/video-thumbnail';
 import { addUniqueNumberToUser, addUNumToAllUsers } from './app/users';
 
 // stats
@@ -63,6 +64,14 @@ exports.createAccount = functions
   .region('europe-west1')
   .runWith({ secrets: SIGNUP_SECRETS })
   .https.onCall(createAccount);
+
+// Serve YouTube thumbnails from our own domain (Hosting rewrites
+// /video-thumbnail/<id>.jpg here), so visitors don't contact YouTube until
+// they press play
+exports.videoThumbnail = functions
+  .region('europe-west1')
+  .runWith({ memory: '128MB', timeoutSeconds: 15, maxInstances: 10 })
+  .https.onRequest((req, res) => handleVideoThumbnail(req, res));
 
 // Add unique number to each user
 exports.addUniqueNumberToUser = functions

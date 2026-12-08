@@ -16,6 +16,8 @@ export default {
     description:
       'Learn how privacy technology is changing our world and how you can lead the charge.',
     video: '-b0CQFr6xyA',
+    // Served from our own site; change it together with `video`
+    videoThumbnail: '/assets/video-thumbnails/-b0CQFr6xyA.jpg',
     partnersText: 'Course content developed in partnership with...',
     partners: [
       {

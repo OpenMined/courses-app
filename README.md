@@ -88,10 +88,12 @@ Deploy functions **by name**. The codebase exports some functions that are not d
 
 ```sh
 npx firebase-tools@15.37.0 deploy --project production \
-  --only functions:createAccount,functions:sendWelcomeEmail,functions:sendByeEmail,functions:startCourse,functions:receiveReview
+  --only functions:createAccount,functions:sendWelcomeEmail,functions:sendByeEmail,functions:startCourse,functions:receiveReview,functions:videoThumbnail
 ```
 
 Deploy only the function a change touches, e.g. `--only functions:receiveReview`.
+
+`videoThumbnail` serves YouTube thumbnails at `courses.openmined.org/video-thumbnail/<video id>.jpg` (a Hosting rewrite in `firebase.json`), so the video placeholders show a picture without the visitor's browser contacting YouTube. For ordinary requests, Firebase Hosting's CDN caches each thumbnail for up to 30 days per edge location, so YouTube is asked about each video at most that often per edge, and again after each Hosting deploy (a release clears the CDN). Requests with a query string get a 404 without fetching, since each distinct query would otherwise skip the cache. Unknown video ids (two upstream requests each) and calls to the function's own cloudfunctions.net address skip the CDN, and are bounded only by `maxInstances: 10`. When a change adds or moves the rewrite, deploy the function before the web app. The `openmined-education-dev` Hosting target has no rewrite.
 
 **Deploy from a fresh clone of `master`**, as for the web app: install, build the functions (`NODE_OPTIONS=--openssl-legacy-provider yarn build firebase-api --prod`), then deploy. The upload is the whole repo folder, so a working copy can carry files that were never committed.
 
