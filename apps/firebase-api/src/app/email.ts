@@ -342,13 +342,22 @@ const contentTypes = {
 // Functions that send email must list this secret in runWith({ secrets }).
 export const EMAIL_SECRETS = ['RESEND_API_KEY'];
 
-// Only email addresses we know belong to someone: verified ones, or ones that
-// came from an OAuth provider (GitHub, Google). Bot sign-ups with made-up
+// Only email addresses we know belong to someone: verified ones, or the
+// address an OAuth provider (GitHub, Google) gave us. Bot sign-ups with made-up
 // addresses would otherwise bounce and hurt openmined.org's sender reputation.
-export const hasTrustedEmail = (user: admin.auth.UserRecord) =>
-  !!user.email &&
-  (user.emailVerified ||
-    user.providerData.some((p) => p.providerId !== 'password'));
+// A provider only vouches for its own address: if the account's email was
+// changed afterwards (ManageAccount calls updateEmail), it is unverified.
+export const hasTrustedEmail = (user: admin.auth.UserRecord) => {
+  if (!user.email) return false;
+  if (user.emailVerified) return true;
+  const email = user.email.toLowerCase();
+  return user.providerData.some(
+    (p) =>
+      p.providerId !== 'password' &&
+      !!p.email &&
+      p.email.toLowerCase() === email
+  );
+};
 
 export const sendEmailIfTrusted = (
   type: string,
