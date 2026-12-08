@@ -13,5 +13,8 @@ module.exports = {
   coverageDirectory: '../../coverage/apps/firebase-api',
   testEnvironment: 'node',
   setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
+  // Rules tests only (they need the emulators). Unit tests in src/ run with
+  // jest.unit.config.js.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/'],
   maxWorkers: 1,
 };

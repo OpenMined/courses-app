@@ -48,7 +48,9 @@ The OpenMined Courses website uses Cypress for end-to-end-testing. You have acce
 
 Firebase is the primary backend for all of OpenMined's websites. If you want to test any functions or security rules before pushing them live, [you may do so using the emulator suite](https://firebase.google.com/docs/emulator-suite).
 
-- `yarn test firebase-api` - Runs all the tests for the our Firebase backend
+- `yarn test firebase-api` - Runs the security rules tests (needs the emulators running)
+
+- `yarn jest --config apps/firebase-api/jest.unit.config.js` - Runs the unit tests for the functions code (no emulators needed)
 
 Cloud Functions run on Node 22. The webpack 4 toolchain needs the legacy OpenSSL provider on modern Node:
 
@@ -76,7 +78,7 @@ Email/password accounts are created by the `createAccount` callable function, no
 
 Course emails (welcome, course started, project reviewed, account deleted) are sent through [Resend](https://resend.com) from `no-reply@openmined.org`, with replies going to `info@openmined.org`. The API key is a Firebase secret, set once per project with `firebase functions:secrets:set RESEND_API_KEY`.
 
-Every course email (welcome, course started, project reviewed, goodbye) only goes to addresses we know are real: verified ones, or ones that came from GitHub or Google sign-in. Unverified password sign-ups get Firebase's own verification email instead. This keeps bot sign-ups from bouncing mail and hurting openmined.org's sender reputation. Skipped emails are logged.
+Every course email (welcome, course started, project reviewed, goodbye) only goes to addresses we know are real: verified ones, or the address GitHub or Google sign-in gave us (an email changed later in account settings counts as unverified). Unverified password sign-ups get Firebase's own verification email instead. This keeps bot sign-ups from bouncing mail and hurting openmined.org's sender reputation. Skipped emails are logged.
 
 #### Deploying functions
 
