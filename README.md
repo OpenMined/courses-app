@@ -60,7 +60,7 @@ To run the functions locally, start the emulators against a `demo-` project ID, 
 
 ```sh
 printf 'RESEND_API_KEY=re_placeholder\nTURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA\n' > .secret.local
-npx firebase-tools@13 emulators:start --project demo-courses --only auth,functions,firestore
+npx firebase-tools@15 emulators:start --project demo-courses --only auth,functions,firestore
 ```
 
 The web app only talks to the emulators when `window.Cypress` is set; otherwise `yarn start courses` connects to the **real** Firebase project. Set that flag (Cypress does it for you) before testing anything that writes data.

@@ -18,4 +18,4 @@ Known work on the Courses platform, oldest-risk first. This file is a cache: che
 ## Deploys
 
 - **No working CI.** The workflows in `.github/workflows` target Node 12 and a dev project that no longer exists, and are disabled. Replace them with a build check on pull requests and a manually triggered deploy. Until then, deploy by hand as the README describes.
-- **Branch protection requires two checks that never run** (`Deploy Courses Development` and `WIP`, from the disabled workflows), so every merge needs an admin bypass. Swap them for the new build check when it exists.
+- **Branch protection requires `Deploy Courses Development`**, from a disabled workflow, which never runs, so every merge needs an admin bypass. Swap it for the new build check when it exists. (The other required check, `WIP`, comes from the WIP GitHub App and does run.)
