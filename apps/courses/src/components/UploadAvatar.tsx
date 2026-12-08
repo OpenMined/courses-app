@@ -103,7 +103,7 @@ export default ({ currentAvatar, label, ...props }: any) => {
         <Text mb={2} fontWeight={700} fontSize="sm" color="gray.700" mr={4}>
           {label}
         </Text>
-        {currentAvatar && (
+        {ownAvatar(currentAvatar) && (
           <Text
             mb={2}
             fontSize="sm"
