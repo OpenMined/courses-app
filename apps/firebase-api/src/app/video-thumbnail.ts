@@ -1,4 +1,5 @@
 import https from 'https';
+import type { ClientRequest } from 'http';
 
 // Serves YouTube video thumbnails from courses.openmined.org, so a visitor's
 // browser never contacts YouTube before they choose to play a video. Hosting
@@ -9,7 +10,7 @@ import https from 'https';
 //
 // It only ever fetches https://i.ytimg.com/vi/<id>/<size>.jpg for an 11-character
 // YouTube video id, so it can't be used to fetch anything else. Requests with a
-// query string get a cached 404: the CDN's cache key includes the query, so
+// query string (or a "#") get a cached 404: the CDN's cache key includes the query, so
 // "?1", "?2"... would otherwise each run the function and refetch the image.
 // maxInstances (index.ts) bounds what's left: random ids, and calls to the
 // function's own cloudfunctions.net URL, which skip the CDN.
@@ -37,6 +38,8 @@ export const fetchImage = (
 ): Promise<FetchedImage> =>
   new Promise<FetchedImage>((done) => {
     let finished = false;
+    // Declared before the timer that uses it; set just below
+    let request: ClientRequest | undefined;
     const resolve = (value: FetchedImage) => {
       if (finished) return;
       finished = true;
@@ -44,10 +47,10 @@ export const fetchImage = (
       done(value);
     };
     const totalTimer = setTimeout(() => {
-      request.destroy();
+      request?.destroy();
       resolve(null);
     }, totalTimeoutMs);
-    const request = https.get(url, { timeout: TIMEOUT_MS }, (response) => {
+    request = https.get(url, { timeout: TIMEOUT_MS }, (response) => {
       const status = response.statusCode || 0;
       const contentType = String(response.headers['content-type'] || '');
       if (status !== 200) {
@@ -60,7 +63,7 @@ export const fetchImage = (
       response.on('data', (chunk: Buffer) => {
         size += chunk.length;
         if (size > MAX_BYTES) {
-          request.destroy();
+          request?.destroy();
           resolve(null);
           return;
         }
@@ -72,7 +75,7 @@ export const fetchImage = (
       response.on('error', () => resolve(null));
     });
     request.on('timeout', () => {
-      request.destroy();
+      request?.destroy();
       resolve(null);
     });
     request.on('error', () => resolve(null));
@@ -96,7 +99,7 @@ export const handleVideoThumbnail = async (
   }
 
   const hasQuery =
-    (req.originalUrl || req.url || '').includes('?') ||
+    /[?#]/.test(req.originalUrl || req.url || '') ||
     (!!req.query && Object.keys(req.query).length > 0);
   const match = hasQuery ? null : THUMBNAIL_PATH.exec(req.path);
   if (!match) {
