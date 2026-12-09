@@ -45,7 +45,9 @@ export default ({
           borderRadius="md"
           overflow="hidden"
           cursor="pointer"
-          position="relative"
+          // No `position` here: AspectRatio makes its child position:absolute
+          // (at the lowest style priority), and that already holds the
+          // thumbnail. Setting it would drop the button below the ratio spacer.
           role="group"
           _focus={{ outline: 'none', boxShadow: 'outline' }}
         >
