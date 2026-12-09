@@ -88,10 +88,13 @@
     <script defer src="/assets/katex-0.12.0/katex.min.js" integrity="sha384-g7c+Jr9ZivxKLnZTDUhnkOnsh30B4H0rpLUpJ4jAIKs4fnJI+sEnkvrMWph2EDg4"></script>
 
     <script>
-      // Team self-exclusion (tools.openmined.org/exclude/): ?plausible_ignore=1
+      // Team self-exclusion v2 (tools.openmined.org/exclude/): ?plausible_ignore=1
       // sets Plausible's per-browser opt-out, =0 clears it, and &return=1 then
-      // goes back to the tools page (on the live site only). Writes only when a
-      // teammate asks for it. Must stay before the Plausible script.
+      // goes back to the tools page. With &confirm=1 as well (careful mode) it
+      // waits for a tap on its own button before going back. Any browser that
+      // opens a link with ?plausible_ignore= in it gets the flag set or cleared;
+      // that only changes whether that browser is counted. Must stay before the
+      // Plausible script.
       (function () {
         try {
           var q = new URLSearchParams(location.search), v = q.get('plausible_ignore'), ok = 1;
@@ -100,9 +103,40 @@
             if (v === '1') localStorage.setItem('plausible_ignore', 'true');
             else localStorage.removeItem('plausible_ignore');
           } catch (e) { ok = 0; }
-          if (q.get('return') === '1' && location.hostname === 'courses.openmined.org') {
-            location.replace('https://tools.openmined.org/exclude/?done=' + location.hostname + '&v=' + v + '&ok=' + ok);
+          // courses: return only from the production host
+          if (q.get('return') !== '1' || location.hostname !== 'courses.openmined.org') return;
+          var back = 'https://tools.openmined.org/exclude/?done=' + location.hostname + '&v=' + v + '&ok=' + ok;
+          if (q.get('confirm') !== '1' || v !== '1' || !ok || window.top !== window) {
+            location.replace(back);
+            return;
           }
+          var show = function () {
+            var box = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button');
+            var css = function (el, o) { Object.keys(o).forEach(function (k) { el.style[k] = o[k]; }); };
+            var close = function () { box.remove(); };
+            var look = { font: '600 16px/1.3 system-ui, sans-serif', color: '#fff', background: '#111', border: '2px solid #fff', borderRadius: '10px', boxShadow: '0 4px 24px rgba(0,0,0,.35)', cursor: 'pointer' };
+            css(box, { position: 'fixed', left: '16px', right: '16px', bottom: '24px', margin: '0 auto', width: 'fit-content', zIndex: '2147483647', display: 'flex', gap: '8px', alignItems: 'center' });
+            b.type = 'button';
+            b.textContent = "Don't count my visits on " + location.hostname;
+            css(b, look); css(b, { padding: '14px 20px' });
+            x.type = 'button';
+            x.textContent = '\u00d7';
+            x.setAttribute('aria-label', 'Close');
+            css(x, look); css(x, { padding: '14px 16px' });
+            b.addEventListener('click', function (e) {
+              if (e.isTrusted) location.replace(back + '&tap=1');
+            });
+            x.addEventListener('click', close);
+            box.addEventListener('keydown', function (e) {
+              if (e.key === 'Escape') { e.stopPropagation(); close(); }
+            });
+            box.appendChild(b);
+            box.appendChild(x);
+            document.body.appendChild(box);
+            var a = document.activeElement;
+            if ((!a || a === document.body) && !document.querySelector('[autofocus]')) b.focus();
+          };
+          if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
         } catch (e) {}
       })();
     </script>

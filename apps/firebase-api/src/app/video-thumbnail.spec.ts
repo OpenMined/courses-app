@@ -108,6 +108,8 @@ describe('videoThumbnail', () => {
     ['a query in the URL', { originalUrl: '/video-thumbnail/-b0CQFr6xyA.jpg?1', query: { 1: '' } }],
     ['an empty query', { originalUrl: '/video-thumbnail/-b0CQFr6xyA.jpg?', query: {} }],
     ['a parsed query only', { originalUrl: '/video-thumbnail/-b0CQFr6xyA.jpg', query: { v: '2' } }],
+    ['a fragment in the URL', { originalUrl: '/video-thumbnail/-b0CQFr6xyA.jpg#x', query: {} }],
+    ['an empty fragment', { originalUrl: '/video-thumbnail/-b0CQFr6xyA.jpg#', query: {} }],
   ])('answers a cached 404 without fetching for %s', async (_, extra) => {
     const fetcher = jest.fn().mockResolvedValue(jpeg());
     const res = await call('/video-thumbnail/-b0CQFr6xyA.jpg', fetcher, 'GET', extra);
@@ -150,6 +152,17 @@ describe('videoThumbnail', () => {
       originalUrl: undefined,
       query: undefined,
       url: '/video-thumbnail/-b0CQFr6xyA.jpg?',
+    } as any);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(res.statusCode).toBe(404);
+  });
+
+  it('treats a fragment in req.url like a query', async () => {
+    const fetcher = jest.fn().mockResolvedValue(jpeg());
+    const res = await call('/video-thumbnail/-b0CQFr6xyA.jpg', fetcher, 'GET', {
+      originalUrl: undefined,
+      query: undefined,
+      url: '/video-thumbnail/-b0CQFr6xyA.jpg#',
     } as any);
     expect(fetcher).not.toHaveBeenCalled();
     expect(res.statusCode).toBe(404);
